@@ -1,0 +1,162 @@
+	.text
+	
+	################################################################
+	# beginning of main program
+	################################################################
+0:main:	
+	# print first prompt
+0#	li $v0,4
+4#	la $a0,prompt1
+8#	syscall
+
+	# read first string into buffer and wipe out newline character
+12#	li $v0,8
+16#	la $a0,buffer1
+20#	li $a1,1000
+24#	syscall
+28#	jal killNLChar
+	
+	# print secondprompt
+32#	li $v0,4
+36#	la $a0,prompt2
+40#	syscall
+
+	# read second string into buffer and wipe out newline character
+44#	li $v0,8
+48#	la $a0,buffer2
+52#	li $a1,1000
+56#	syscall
+60#	jal killNLChar
+
+	# call the 'strCmp' function
+64#	la $a0, buffer1
+68#	la $a1, buffer2
+72#	jal strCmp
+
+	# save result in $t0
+76#	move $t0,$v0
+
+	# print the result
+80#	li $v0,4
+84#	la $a0,resultIs
+88#	syscall
+92#	li $v0,1
+96#	move $a0,$t0
+100#	syscall
+
+	# print newline
+104#	li $v0,4
+108#	la $a0,newline
+112#	syscall
+	
+	# exit
+116#	li $v0,10
+120#	syscall
+	################################################################
+	# end of main program
+	################################################################
+	
+
+	
+	################################################################
+	# beginning of killNLChar - function to kill newline character
+	################################################################
+124:killNLChar:	
+	# put pointer into $t0; enter loop
+124#	move $t0,$a0
+128#	b knlcEnter
+	
+	#### beginning of loop
+132:knlcLoop:
+	# move to next byte
+132#	addu $t0,$t0,1	
+136:knlcEnter:	
+	# load new byte into $t1
+136#	lb $t1,($t0)
+	# break out of loop is byte is 0
+140#	beqz $t1,knlcEnd
+	# subtract newline value from $t1; loop back if unequal (result != 0)
+144#	subu $t1,'\n'
+148#	bnez $t1,knlcLoop
+	
+	#### end of loop
+
+	# we found a newline character: zero out that spot
+152#	sb $zero,($t0)
+	
+156:knlcEnd:	
+	# return to caller
+156#	jr $ra
+	################################################################
+	# end of killNLChar - function to kill newline character
+	################################################################
+
+
+	
+	################################################################
+	# beginning of strCmp function, which you should modify
+	################################################################
+160:strCmp:	
+	
+160:loop:
+160#	lb $t0, 0($a0) # load char from string1 onto t0
+164#	lb $t1, 0($a1) # load char from string2 onto t1
+
+	# if both have equal length
+168#	beq $t0, $zero, checkEnd
+172#	beq $t1, $zero, checkEnd
+	
+	# if chars are different, decide > or < 
+176#	bne $t0, $t1, compareDiff
+
+	# move pointers forward
+180#	addi $a0, $a0, 1
+184#	addi $a1, $a1, 1
+188#	j loop 
+	
+192:compareDiff:
+192#	blt $t0, $t1, less
+193##...slt $at,$t0,$t1
+197##...bne $at,$zero,236
+200#	bgt $t0, $t1, greater
+201##...slt $at,$t1,$t0
+205##...bne $at,$zero,228
+
+208:checkEnd:
+208#	beq $t0, $t1, strEqual
+212#	beq $t0, $zero, less
+216#	beq $t1, $zero, greater
+
+220:strEqual:
+220#	li $v0, 0
+224#	j return
+
+228:greater:
+228#	li $v0, 1
+232#	j return 
+
+236:less:
+236#	li $v0, -1
+240#	j return
+
+	# return from function
+244:return:	
+244#	jr $ra	
+	################################################################
+	# end of strCmp function
+	################################################################
+
+	.data
+248:buffer1:
+	.space 10000
+10248:buffer2:
+	.space 10000
+
+20248:prompt1:	
+	.asciiz "Please type in a string: "
+20274:prompt2:	
+	.asciiz "Please type in another string: "
+20306:newline:
+	.asciiz "\n"
+20308:resultIs:
+	.asciiz "The result is "

@@ -1,0 +1,12 @@
+buffer: 168
+hash: 124
+killNLChar: 88
+knlcEnd: 120
+knlcEnter: 100
+knlcLoop: 96
+loop: 132
+main: 0
+newline: 10194
+prompt1: 10168
+resultIs: 10196
+return: 164

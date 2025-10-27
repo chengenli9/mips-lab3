@@ -1,0 +1,7 @@
+true
+14
+true
+false
+30000
+(none)
+C:\Users\Chengen Li\Desktop\mips1.5.6\hash.asm

@@ -1,0 +1,5 @@
+#!/bin/bash
+
+execFull=`echo $0`
+execPath=`dirname $execFull`
+java -jar $execPath/mips1.5.6.jar

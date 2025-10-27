@@ -1,0 +1,117 @@
+	.text
+	
+	################################################################
+	# beginning of main program
+	################################################################
+0:main:	
+	# print prompt
+0#	li $v0,4
+4#	la $a0,prompt1
+8#	syscall
+
+	# read string into buffer and wipe out newline character
+12#	li $v0,8
+16#	la $a0,buffer
+20#	li $a1,1000
+24#	syscall
+28#	jal killNLChar
+
+	# call the 'hash' function
+32#	la $a0,buffer
+36#	jal hash
+
+	# save result in $t0
+40#	move $t0,$v0
+
+	# print the result
+44#	li $v0,4
+48#	la $a0,resultIs
+52#	syscall
+56#	li $v0,1
+60#	move $a0,$t0
+64#	syscall
+
+	# print newline
+68#	li $v0,4
+72#	la $a0,newline
+76#	syscall
+	
+	# exit
+80#	li $v0,10
+84#	syscall
+	################################################################
+	# end of main program
+	################################################################
+	
+		
+	################################################################
+	# beginning of killNLChar - function to kill newline character
+	################################################################
+88:killNLChar:	
+	# put pointer into $t0; enter loop
+88#	move $t0,$a0
+92#	b knlcEnter
+	
+	#### beginning of loop
+96:knlcLoop:
+	# move to next byte
+96#	addu $t0,$t0,1	
+100:knlcEnter:	
+	# load new byte into $t1
+100#	lb $t1,($t0)
+	# break out of loop is byte is 0
+104#	beqz $t1,knlcEnd
+	# subtract newline value from $t1; loop back if unequal (result != 0)
+108#	subu $t1,'\n'
+112#	bnez $t1,knlcLoop
+	
+	#### end of loop
+
+	# we found a newline character: zero out that spot
+116#	sb $zero,($t0)
+	
+120:knlcEnd:	
+	# return to caller
+120#	jr $ra
+	################################################################
+	# end of killNLChar - function to kill newline character
+	################################################################
+	
+	
+	################################################################
+	# beginning of hash function, which you should modify
+	################################################################
+124:hash:	
+124#	li $v0, 11653 # starting hash value
+128#	move $t0, $a0 # copy input pointer to $t0
+
+132:loop:
+132#	lb $t1, 0($t0) # load current char
+136#	beqz $t1, return
+
+140#	mul $v0, $v0, 13 # multiply 13
+141##...addiu $at,$zero,13
+145##...mult $v0,$at
+149##...mflo $v0
+152#	add $v0, $v0, $t1 # hash += char
+
+156#	addi $t0, $t0, 1 # move to next char
+160#	j loop
+	
+	# return from function
+164:return:
+164#	jr $ra	
+	################################################################
+	# end of hash function
+	################################################################
+
+	.data
+168:buffer:
+	.space 10000
+
+10168:prompt1:	
+	.asciiz "Please type in a string: "
+10194:newline:
+	.asciiz "\n"
+10196:resultIs:
+	.asciiz "The result is "
